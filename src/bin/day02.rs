@@ -62,4 +62,12 @@ mod tests {
     fn part1_example() {
         assert_eq!(part1("obbvb"), Ok(16));
     }
+
+    #[test]
+    fn part2_example() {
+        assert_eq!(part2("rybryb"), Ok(32));
+        assert_eq!(part2("vrvbvg"), Ok(33));
+        assert_eq!(part2("groovyyoyo"), Ok(55));
+        assert_eq!(part2("roygbvroygbvroygbv"), Ok(103));
+    }
 }
