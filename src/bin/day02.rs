@@ -1,6 +1,8 @@
+use std::collections::HashMap;
+
 const INPUT: &str = include_str!("../../inputs/day02.txt");
 
-#[derive(Clone, Copy, PartialEq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 enum Color {
     Red,
     Orange,
@@ -34,6 +36,7 @@ impl TryFrom<char> for Color {
 
 fn main() -> Result<(), String> {
     println!("{}", part1(INPUT)?);
+    println!("{}", part2(INPUT)?);
     Ok(())
 }
 
@@ -51,7 +54,33 @@ fn part1(input: &str) -> Result<u64, String> {
 }
 
 fn part2(input: &str) -> Result<u64, String> {
-    todo!()
+    let mut total: u64 = 0;
+    let mut current_color: Color = Color::Red;
+    let mut counts: HashMap<Color, u32> = HashMap::new();
+
+    // Generate the counts of each color
+    for c in input.trim().chars() {
+        *counts.entry(Color::try_from(c)?).or_insert(0) += 1;
+    }
+
+    // Condition: loop while at least one value > 0 in the hashmap. When they all reach 0, we can exit
+    while counts.values().any(|v| *v > 0) {
+        let best_color = counts
+            .iter()
+            .filter(|entry| *entry.1 > 0)
+            .map(|(color, _count)| *color)
+            .max_by_key(|c| current_color.distance_to(*c))
+            .expect("expected a color");
+
+        total += current_color.distance_to(best_color);
+        current_color = best_color;
+
+        if let Some(n) = counts.get_mut(&best_color) {
+            *n -= 1;
+        }
+    }
+
+    Ok(total)
 }
 
 #[cfg(test)]
