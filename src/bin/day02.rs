@@ -67,7 +67,7 @@ fn part2(input: &str) -> Result<u64, String> {
     while counts.values().any(|v| *v > 0) {
         let best_color = counts
             .iter()
-            .filter(|entry| *entry.1 > 0)
+            .filter(|(_, count)| **count > 0)
             .map(|(color, _count)| *color)
             .max_by_key(|c| current_color.distance_to(*c))
             .expect("expected a color");
@@ -75,9 +75,8 @@ fn part2(input: &str) -> Result<u64, String> {
         total += current_color.distance_to(best_color);
         current_color = best_color;
 
-        if let Some(n) = counts.get_mut(&best_color) {
-            *n -= 1;
-        }
+        let n = counts.get_mut(&best_color).expect("expected a color");
+        *n -= 1
     }
 
     Ok(total)
