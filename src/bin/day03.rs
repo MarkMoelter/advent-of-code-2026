@@ -1,7 +1,10 @@
+use std::collections::HashSet;
+
 const INPUT: &str = include_str!("../../inputs/day03.txt");
 
 fn main() {
     println!("{}", part1(INPUT));
+    println!("{}", part2(INPUT));
 }
 
 fn part1(input: &str) -> u32 {
@@ -35,7 +38,46 @@ fn parse_trees(input: &str) -> Vec<Vec<bool>> {
         .lines()
         .map(|line| line.chars().map(|c| c == '#').collect())
         .collect()
+}
 
+fn part2(input: &str) -> u32 {
+    let mut total: u32 = 0;
+
+    let trees: HashSet<(isize, isize)> = parse_trees(input)
+        .iter()
+        .enumerate()
+        .flat_map(|(row, cells)| {
+            cells.iter().enumerate().filter_map(move |(col, &is_tree)| {
+                if is_tree {
+                    Some((col as isize, row as isize))
+                } else {
+                    None
+                }
+            })
+        })
+        .collect();
+
+    for (x1, y1) in &trees {
+        for (x2, y2) in &trees {
+            // Calculate the offset
+            let dx = x2 - x1;
+            let dy = y2 - y1;
+
+            // Find the remaining corner positions after rotating the offset 90 degrees: (-dy, dx)
+            let third_corner = (x1 + (-dy), y1 + dx);
+            let fourth_corner = (x2 + (-dy), y2 + dx);
+
+            let is_down_and_right = dx > 0 && dy > 0;
+            let are_last_corners_trees =
+                trees.contains(&third_corner) && trees.contains(&fourth_corner);
+
+            if is_down_and_right && are_last_corners_trees {
+                total += 1;
+            }
+        }
+    }
+
+    part1(input) + total
 }
 
 #[cfg(test)]
@@ -68,7 +110,33 @@ mod tests {
     }
 
     #[test]
-    fn part1_30_squares() {
-        assert_eq!(part1("#####\n#####\n#####\n#####\n#####"), 30);
+    fn part2_squares() {
+        // 6 squares
+        assert_eq!(part2("#...#\n.....\n.....\n.....\n#...#"), 1);
+        assert_eq!(part2(".#...\n....#\n.....\n#....\n...#."), 1);
+        assert_eq!(part2("..#..\n.....\n#...#\n.....\n..#.."), 1);
+        assert_eq!(
+            part2("....#..\n.......\n#......\n.......\n......#\n.......\n..#...."),
+            1
+        );
+
+        // 6 squares
+        assert_eq!(
+            part2("#..#..#\n.......\n.......\n#..#..#\n.......\n.......\n#..#..#"),
+            6
+        );
+        assert_eq!(
+            part2("..#....\n....#..\n.#....#\n...#...\n#....#.\n..#....\n....#.."),
+            6
+        );
+
+        // 5 squares
+        assert_eq!(part2("#.###\n.##.#\n##.##\n.#.#.\n.##.#"), 5);
+
+        // 196 squares
+        assert_eq!(
+            part2("#######\n#######\n#######\n#######\n#######\n#######\n#######"),
+            196
+        );
     }
 }
