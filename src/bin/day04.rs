@@ -17,15 +17,9 @@ fn part1(input: &str) -> usize {
 ///
 /// A `?` in the barcode matches any color.
 fn shortest_pattern(barcode: &str) -> usize {
-    for p in 1..barcode.len() {
-        let is_printable = fits(barcode, p);
-
-        if is_printable {
-            return p;
-        }
-    }
-
-    barcode.len()
+    (1..barcode.len())
+        .find(|&p| fits(barcode, p))
+        .unwrap_or(barcode.len())
 }
 
 fn fits(barcode: &str, p: usize) -> bool {
