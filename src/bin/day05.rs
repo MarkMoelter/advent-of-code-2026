@@ -1,6 +1,7 @@
 use std::collections::HashSet;
 
 const INPUT: &str = include_str!("../../inputs/day05.txt");
+const MAX_DISPLAY: u64 = 9999;
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 enum Button {
@@ -106,7 +107,7 @@ fn part2(input: &str) -> u64 {
     while let Some(num) = to_visit.pop() {
         for button in buttons.iter() {
             let result = button.press(num);
-            if result < 10000 && reached_numbers.insert(result) {
+            if result <= MAX_DISPLAY && reached_numbers.insert(result) {
                 to_visit.push(result);
             }
         }
