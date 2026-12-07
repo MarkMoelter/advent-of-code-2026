@@ -1,7 +1,8 @@
 const INPUT: &str = include_str!("../../inputs/day04.txt");
 
 fn main() {
-    println!("{}", part1(INPUT))
+    println!("{}", part1(INPUT));
+    println!("{}", part2(INPUT));
 }
 
 fn part1(input: &str) -> usize {
@@ -40,8 +41,14 @@ fn fits(barcode: &str, p: usize) -> bool {
     true
 }
 
-fn part2() {
-    todo!()
+fn part2(input: &str) -> usize {
+    let mut single_input = "".to_owned();
+
+    for line in input.lines() {
+        single_input.push_str(line);
+    }
+
+    part1(&single_input)
 }
 
 #[cfg(test)]
@@ -59,5 +66,14 @@ mod tests {
         assert_eq!(shortest_pattern("??b?????"), 1);
         assert_eq!(shortest_pattern("???"), 1);
         assert_eq!(part1(TEST_INPUT), 16);
+    }
+
+    #[test]
+    fn part2_example() {
+        assert_eq!(part2(include_str!("../../inputs/day04-p2-test.txt")), 16);
+        assert_eq!(
+            part2("rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r"),
+            16
+        );
     }
 }
