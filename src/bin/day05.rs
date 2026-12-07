@@ -99,7 +99,20 @@ fn part1(input: &str, max_buttons: u64) -> u64 {
 }
 
 fn part2(input: &str) -> u64 {
-    todo!()
+    let buttons = parse_buttons(input);
+    let mut reached_numbers: HashSet<u64> = HashSet::from([0]);
+    let mut to_visit: Vec<u64> = Vec::from([0]);
+
+    while let Some(num) = to_visit.pop() {
+        for button in buttons.iter() {
+            let result = button.press(num);
+            if result < 10000 && reached_numbers.insert(result) {
+                to_visit.push(result);
+            }
+        }
+    }
+
+    reached_numbers.iter().sum()
 }
 
 fn parse_buttons(input: &str) -> Vec<Button> {
@@ -155,5 +168,10 @@ mod tests {
         assert_eq!(Button::Replace(1, 0).press(101), 0);
         assert_eq!(Button::Oct.press(123), 173);
         assert_eq!(Button::Oct.press(173), 255);
+    }
+
+    #[test]
+    fn part2_example() {
+        assert_eq!(part2(TEST_INPUT), 35332647);
     }
 }
