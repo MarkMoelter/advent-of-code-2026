@@ -6,12 +6,7 @@ fn main() {
 }
 
 fn part1(input: &str) -> usize {
-    let mut total: usize = 0;
-    for barcode in input.lines() {
-        total += shortest_pattern(barcode)
-    }
-
-    total
+    input.lines().map(shortest_pattern).sum()
 }
 
 /// Returns the length of the shortest repeating pattern for one barcode
@@ -42,13 +37,8 @@ fn fits(barcode: &str, p: usize) -> bool {
 }
 
 fn part2(input: &str) -> usize {
-    let mut single_input = "".to_owned();
-
-    for line in input.lines() {
-        single_input.push_str(line);
-    }
-
-    part1(&single_input)
+    let barcode: String = input.lines().collect();
+    part1(&barcode)
 }
 
 #[cfg(test)]
