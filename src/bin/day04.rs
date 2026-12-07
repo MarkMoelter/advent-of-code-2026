@@ -5,14 +5,45 @@ fn main() {
 }
 
 fn part1(input: &str) -> usize {
-    todo!()
+    let mut total: usize = 0;
+    for barcode in input.lines() {
+        total += shortest_pattern(barcode)
+    }
+
+    total
 }
 
 /// Returns the length of the shortest repeating pattern for one barcode
 ///
 /// A `?` in the barcode matches any color.
 fn shortest_pattern(barcode: &str) -> usize {
-    todo!()
+    for p in 1..barcode.len() {
+        let is_printable = fits(barcode, p);
+
+        if is_printable {
+            return p;
+        }
+    }
+
+    barcode.len()
+}
+
+fn fits(barcode: &str, p: usize) -> bool {
+    let mut slots: Vec<Option<u8>> = vec![None; p];
+
+    for (i, color) in barcode.bytes().enumerate() {
+        if color == b'?' {
+            continue;
+        }
+
+        match slots[i % p] {
+            None => slots[i % p] = Some(color),
+            Some(claimed) if claimed != color => return false,
+            Some(_) => {}
+        }
+    }
+
+    true
 }
 
 fn part2() {
