@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 const INPUT: &str = include_str!("../../inputs/day05.txt");
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -80,11 +82,31 @@ fn main() {
 }
 
 fn part1(input: &str, max_buttons: u64) -> u64 {
-    todo!()
+    let buttons = parse_buttons(input);
+    let mut reached_numbers: HashSet<u64> = HashSet::from([0]);
+
+    for _ in 0..max_buttons {
+        let mut found: Vec<u64> = Vec::new();
+        for num in reached_numbers.iter() {
+            for button in buttons.iter() {
+                found.push(button.press(*num));
+            }
+        }
+        reached_numbers.extend(found);
+    }
+
+    reached_numbers.iter().sum()
 }
 
 fn part2(input: &str) -> u64 {
     todo!()
+}
+
+fn parse_buttons(input: &str) -> Vec<Button> {
+    let buttons: Result<Vec<Button>, String> =
+        input.split_whitespace().map(Button::try_from).collect();
+
+    buttons.expect("a vector of buttons")
 }
 
 #[cfg(test)]
@@ -93,6 +115,14 @@ mod tests {
     use super::*;
 
     const TEST_INPUT: &str = include_str!("../../inputs/day05-test.txt");
+
+    #[test]
+    fn part1_simple() {
+        assert_eq!(part1("[9] [/2]", 0), 0);
+        assert_eq!(part1("[9] [/2]", 1), 9);
+        assert_eq!(part1("[9] [/2]", 2), 112);
+        assert_eq!(part1("[9] [/2]", 3), 1162);
+    }
 
     #[test]
     fn part1_example() {
